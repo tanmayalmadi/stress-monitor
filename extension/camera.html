@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>StressSense camera</title>
+<style>
+  body { margin: 0; padding: 20px; font: 14px/1.5 -apple-system, "Segoe UI", Roboto, sans-serif; color: #12263a; background: #f4f7f9; }
+  .card { max-width: 520px; background: #fff; border: 1px solid #e1e8ee; border-radius: 12px; padding: 16px; }
+  h1 { font-size: 17px; margin: 0 0 8px; }
+  video { width: 100%; border-radius: 8px; background: #000; transform: scaleX(-1); }
+  .muted { color: #5b6b7b; font-size: 12px; }
+  #status { margin: 10px 0 4px; font-weight: 600; }
+  .bad { color: #d1453b; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <h1>StressSense camera</h1>
+    <video id="video" autoplay muted playsinline></video>
+    <div id="status">Starting</div>
+    <div class="muted" id="detail"></div>
+    <p class="muted">Video is processed on this computer and never stored or sent. Only 32 averaged numbers per minute go to your local backend. Keep this tab open while monitoring. Close it to stop the camera.</p>
+  </div>
+  <script type="module" src="camera.js"></script>
+</body>
+</html>

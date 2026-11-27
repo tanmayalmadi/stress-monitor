@@ -1,0 +1,8 @@
+#!/bin/sh
+'''exec' "/Users/kanavmehla/Downloads/relative_stress_regression_package final/stress_monitor/frontend/backend/venv/bin/python3.14" "$0" "$@"
+' '''
+import sys
+from torch.distributed.flight_recorder.fr_trace import main
+if __name__ == '__main__':
+    sys.argv[0] = sys.argv[0].removesuffix('.exe')
+    sys.exit(main())

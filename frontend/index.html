@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Cognitive Stress Monitoring System</title>
+  <style>
+    :root {
+      --bg: #f4f7f9;
+      --surface: #fff;
+      --ink: #12263a;
+      --muted: #5b6b7b;
+      --line: #e1e8ee;
+      --brand: #0f766e;
+      --brand-ink: #fff;
+      --brand-soft: #e0f2f0;
+      --low: #2f9e6e;
+      --mod: #d9a21b;
+      --elv: #e07a2f;
+      --high: #d1453b;
+      --shadow: 0 1px 2px rgba(18, 38, 58, .06), 0 8px 24px rgba(18, 38, 58, .06);
+      box-sizing: border-box;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      color-scheme: light
+    }
+
+    @media (prefers-color-scheme:dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #0c1722;
+        --surface: #13212f;
+        --ink: #e8eff5;
+        --muted: #93a4b5;
+        --line: #243648;
+        --brand: #2dd4bf;
+        --brand-ink: #06211d;
+        --brand-soft: #123a3a;
+        --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px rgba(0, 0, 0, .25);
+        color-scheme: dark
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #0c1722;
+      --surface: #13212f;
+      --ink: #e8eff5;
+      --muted: #93a4b5;
+      --line: #243648;
+      --brand: #2dd4bf;
+      --brand-ink: #06211d;
+      --brand-soft: #123a3a;
+      --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px rgba(0, 0, 0, .25);
+      color-scheme: dark
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    html {
+      scroll-padding-top: env(safe-area-inset-top, 0px)
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      min-height: 100vh
+    }
+
+    h1,
+    h2,
+    h3 {
+      margin: 0;
+      line-height: 1.2;
+      letter-spacing: -.01em
+    }
+
+    button {
+      font: inherit;
+      cursor: pointer
+    }
+
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 20px
+    }
+
+    header.top {
+      position: sticky;
+      top: env(safe-area-inset-top, 0px);
+      z-index: 5;
+      background: var(--surface);
+      border-bottom: 1px solid var(--line)
+    }
+
+    header.top .wrap {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      height: 64px
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700
+    }
+
+    .logo {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--brand);
+      display: grid;
+      place-items: center
+    }
+
+    .brand small {
+      display: block;
+      font-weight: 500;
+      color: var(--muted);
+      font-size: 11px;
+      letter-spacing: .06em;
+      text-transform: uppercase
+    }
+
+    nav {
+      display: flex;
+      gap: 4px;
+      margin-left: auto
+    }
+
+    nav button {
+      background: none;
+      border: 0;
+      padding: 8px 14px;
+      border-radius: 8px;
+      color: var(--muted);
+      font-weight: 600
+    }
+
+    nav button:hover {
+      background: var(--bg)
+    }
+
+    nav button.on {
+      background: var(--brand-soft);
+      color: var(--brand)
+    }
+
+    .user {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--muted)
+    }
+
+    .avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--brand-soft);
+      color: var(--brand);
+      display: grid;
+      place-items: center;
+      font-weight: 700
+    }
+
+    .link {
+      background: none;
+      border: 0;
+      color: var(--brand);
+      font-weight: 600;
+      padding: 4px
+    }
+
+    main {
+      padding: 32px 0 48px
+    }
+
+    .eyebrow {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--brand)
+    }
+
+    .page-head {
+      margin-bottom: 24px
+    }
+
+    .page-head h1 {
+      font-size: 30px;
+      margin-top: 6px
+    }
+
+    .page-head p {
+      color: var(--muted);
+      margin: 8px 0 0;
+      max-width: 640px
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      padding: 22px
+    }
+
+    .grid {
+      display: grid;
+      gap: 20px
+    }
+
+    .stats {
+      grid-template-columns: repeat(4, 1fr)
+    }
+
+    .stat .label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--muted)
+    }
+
+    .stat .val {
+      font-size: 30px;
+      font-weight: 700;
+      margin-top: 6px;
+      font-variant-numeric: tabular-nums
+    }
+
+    .stat .sub {
+      font-size: 13px;
+      color: var(--muted)
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #fff
+    }
+
+    .btn {
+      border: 0;
+      border-radius: 10px;
+      padding: 12px 22px;
+      font-weight: 700;
+      background: var(--brand);
+      color: var(--brand-ink)
+    }
+
+    .btn:hover {
+      filter: brightness(1.06)
+    }
+
+    .btn.stop {
+      background: var(--high);
+      color: #fff
+    }
+
+    .btn.ghost {
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--line)
+    }
+
+    .btn:disabled {
+      opacity: .45;
+      cursor: not-allowed
+    }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--muted)
+    }
+
+    .live .dot {
+      background: var(--low);
+      animation: pulse 1.4s infinite
+    }
+
+    @keyframes pulse {
+      0% {
+        box-shadow: 0 0 0 0 rgba(47, 158, 110, .55)
+      }
+
+      100% {
+        box-shadow: 0 0 0 10px rgba(47, 158, 110, 0)
+      }
+    }
+
+    @media (prefers-reduced-motion:reduce) {
+      .live .dot {
+        animation: none
+      }
+    }
+
+    .bar {
+      height: 8px;
+      border-radius: 99px;
+      background: var(--line);
+      overflow: hidden;
+      margin-top: 14px
+    }
+
+    .bar i {
+      display: block;
+      height: 100%;
+      background: var(--brand);
+      width: 0;
+      transition: width .9s linear
+    }
+
+    .chart {
+      width: 100%;
+      height: auto;
+      display: block
+    }
+
+    .chart text {
+      fill: var(--muted);
+      font-size: 11px;
+      font-family: inherit
+    }
+
+    .chart .gl {
+      stroke: var(--line)
+    }
+
+    .note {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 14px
+    }
+
+    .callout {
+      background: var(--brand-soft);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 13.5px
+    }
+
+    .hist {
+      grid-template-columns: 300px 1fr;
+      align-items: start
+    }
+
+    .slist {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 560px;
+      overflow: auto
+    }
+
+    .sitem {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      text-align: left;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 12px;
+      color: var(--ink);
+      width: 100%
+    }
+
+    .sitem:hover {
+      border-color: var(--brand)
+    }
+
+    .sitem.on {
+      border-color: var(--brand);
+      background: var(--brand-soft)
+    }
+
+    .sitem b {
+      display: block;
+      font-size: 14px
+    }
+
+    .sitem span {
+      font-size: 12px;
+      color: var(--muted)
+    }
+
+    .tabs {
+      display: inline-flex;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 3px;
+      margin-bottom: 16px
+    }
+
+    .tabs button {
+      border: 0;
+      background: none;
+      padding: 7px 14px;
+      border-radius: 7px;
+      font-weight: 600;
+      color: var(--muted)
+    }
+
+    .tabs button.on {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: var(--shadow)
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: space-between
+    }
+
+    .tblw {
+      overflow-x: auto
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      min-width: 460px
+    }
+
+    th {
+      text-align: left;
+      font-size: 11px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--line)
+    }
+
+    td {
+      padding: 10px;
+      border-bottom: 1px solid var(--line);
+      font-variant-numeric: tabular-nums
+    }
+
+    tr.clk {
+      cursor: pointer
+    }
+
+    tr.clk:hover td {
+      background: var(--bg)
+    }
+
+    .login-shell {
+      min-height: calc(100vh - 40px);
+      display: grid;
+      grid-template-columns: 1.1fr 1fr
+    }
+
+    .hero {
+      background: #0b3b3a;
+      color: #e8f6f4;
+      padding: 56px 48px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 22px
+    }
+
+    .hero .eyebrow {
+      color: #5eead4
+    }
+
+    .hero h1 {
+      font-size: 40px
+    }
+
+    .hero p {
+      color: #b7d3d0;
+      max-width: 480px;
+      margin: 0
+    }
+
+    .flow {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .04em
+    }
+
+    .flow span {
+      padding: 6px 10px;
+      border: 1px solid #2f6b68;
+      border-radius: 8px
+    }
+
+    .hero ul {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 10px;
+      color: #cfe6e3
+    }
+
+    .hero li::before {
+      content: "✓ ";
+      color: #5eead4;
+      font-weight: 700
+    }
+
+    .formside {
+      display: grid;
+      place-items: center;
+      padding: 32px 20px
+    }
+
+    .form {
+      width: 100%;
+      max-width: 380px
+    }
+
+    .form h2 {
+      font-size: 26px
+    }
+
+    .form p {
+      color: var(--muted);
+      margin: 6px 0 22px
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin: 14px 0 6px
+    }
+
+    input[type=email],
+    input[type=password] {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      font: inherit
+    }
+
+    input:focus-visible,
+    button:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 2px
+    }
+
+    .check {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      font-weight: 400;
+      font-size: 13px;
+      color: var(--muted);
+      margin: 18px 0
+    }
+
+    .err {
+      color: var(--high);
+      font-size: 13px;
+      min-height: 20px;
+      margin-top: 8px
+    }
+
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 18px 0;
+      font-size: 12.5px;
+      color: var(--muted)
+    }
+
+    .hide {
+      display: none !important
+    }
+
+    .rtabs {
+      display: flex;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 3px;
+      margin-bottom: 10px
+    }
+
+    .rtabs button {
+      flex: 1;
+      border: 0;
+      background: none;
+      padding: 9px;
+      border-radius: 7px;
+      font-weight: 600;
+      color: var(--muted)
+    }
+
+    .rtabs button.on {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: var(--shadow)
+    }
+
+    .two {
+      grid-template-columns: 1.15fr 1fr;
+      align-items: start
+    }
+
+    tr.sel td {
+      background: var(--brand-soft)
+    }
+
+    .rolechip {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      color: var(--brand);
+      background: var(--brand-soft);
+      padding: 3px 8px;
+      border-radius: 99px
+    }
+
+    @media (max-width:860px) {
+      .stats {
+        grid-template-columns: 1fr 1fr
+      }
+
+      .two {
+        grid-template-columns: 1fr
+      }
+
+      .hist {
+        grid-template-columns: 1fr
+      }
+
+      .slist {
+        max-height: none;
+        flex-direction: row;
+        overflow-x: auto
+      }
+
+      .sitem {
+        min-width: 170px
+      }
+
+      .login-shell {
+        grid-template-columns: 1fr
+      }
+
+      .hero {
+        padding: 36px 24px
+      }
+
+      .hero h1 {
+        font-size: 30px
+      }
+
+      .user span {
+        display: none
+      }
+
+      header.top .wrap {
+        gap: 10px
+      }
+
+      .brand small {
+        display: none
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div id="login" class="hide">
+    <div class="login-shell">
+      <section class="hero">
+        <div class="eyebrow">AI + Human Wellbeing</div>
+        <h1>Cognitive Stress Monitoring System</h1>
+        <p>A continuous, consent-based approach to noticing changes in stress-related behaviour during normal computer
+          activity, built for earlier support rather than surveillance.</p>
+        <div class="flow"><span>SIGNALS</span><span>ML MODEL</span><span>STRESS TREND</span><span>SUPPORT</span></div>
+        <ul>
+          <li>You opt in, and you can pause at any time</li>
+          <li>Only derived features are kept, never raw images</li>
+          <li>Your scores are private to you</li>
+        </ul>
+      </section>
+      <section class="formside">
+        <form class="form" id="loginForm" novalidate>
+          <div class="brand" style="margin-bottom:28px">
+            <div class="logo" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 12h4l3-8 4 16 3-8h4" />
+              </svg></div>StressSense
+          </div>
+          <h2>Welcome back</h2>
+          <p style="margin-bottom:16px">Choose how you’re signing in.</p>
+          <div class="rtabs" role="tablist"><button type="button" data-role="employee"
+              class="on">Employee</button><button type="button" data-role="employer">Employer</button></div>
+          <div class="note" id="roleNote" style="margin:0">See your own stress level, start sessions and review your
+            history.</div>
+          <label for="email">Work email</label><input id="email" type="email" autocomplete="email"
+            placeholder="name@company.com">
+          <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password"
+            placeholder="At least 6 characters">
+          <label class="check" id="consentRow"><input id="consent" type="checkbox" style="margin-top:3px"><span>I
+              consent to camera and interaction signals being processed during sessions I start. I can stop at any
+              time.</span></label>
+          <button class="btn" style="width:100%" type="submit">Sign in</button>
+          <div class="err" id="err" role="alert"></div>
+          <div class="note">Prototype: any valid email and a password of 6+ characters will work.</div>
+        </form>
+      </section>
+    </div>
+  </div>
+
+  <div id="app" class="hide">
+    <header class="top">
+      <div class="wrap">
+        <div class="brand">
+          <div class="logo" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff"
+              stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12h4l3-8 4 16 3-8h4" />
+            </svg></div>
+          <div>StressSense<small>Cognitive stress monitoring</small></div>
+        </div>
+        <nav><button data-go="monitor" data-role="employee">Monitor</button><button data-go="history"
+            data-role="employee">History</button><button data-go="team" data-role="employer">Team</button></nav>
+        <div class="user">
+          <div class="avatar" id="av">E</div><span id="uname"></span><button class="link" id="out">Sign out</button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <div class="wrap">
+        <!-- TEAM (employer) -->
+        <section id="team" class="hide">
+          <div class="page-head">
+            <div class="eyebrow">Employer dashboard</div>
+            <h1>Your team’s stress levels</h1>
+            <p>Latest estimated stress for each employee. Only employees who have switched sharing on are shown with
+              scores.</p>
+          </div>
+          <div class="grid stats" id="tStats"></div>
+          <div class="grid two" style="margin-top:20px">
+            <div class="card">
+              <h3 style="margin-bottom:10px">Employees</h3>
+              <div class="tblw">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Employee</th>
+                      <th>Status</th>
+                      <th>Stress</th>
+                      <th>Level</th>
+                      <th>Trend</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tTbl"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="card" id="tDetail"></div>
+          </div>
+          <div class="note">Scores are estimates of stress-related behaviour to prompt supportive conversations. They
+            are not diagnoses and must not be used for performance, hiring or disciplinary decisions.</div>
+        </section>
+
+        <!-- MONITOR -->
+        <section id="monitor" class="hide">
+          <div class="page-head">
+            <div class="eyebrow">Live session</div>
+            <h1>Monitoring status</h1>
+            <p>Readings come from the browser plugin, one per minute, after about 10 minutes of activity. Values show how far above or below your usual level you are.</p>
+          </div>
+          <div class="grid stats">
+            <div class="card stat">
+              <div class="label">Status</div>
+              <div class="val"><span class="status" id="stat"><i class="dot"></i><span id="statTxt">Idle</span></span>
+              </div>
+              <div class="sub" id="statSub">Not monitoring</div>
+            </div>
+            <div class="card stat">
+              <div class="label">Relative stress</div>
+              <div class="val" id="cur">--</div>
+              <div class="sub" id="curLvl">No reading yet</div>
+            </div>
+            <div class="card stat">
+              <div class="label">Average</div>
+              <div class="val" id="avg">--</div>
+              <div class="sub">of readings shown</div>
+            </div>
+            <div class="card stat">
+              <div class="label">Elapsed</div>
+              <div class="val" id="el">00:00</div>
+              <div class="sub">since you pressed Start</div>
+            </div>
+          </div>
+          <div class="card" style="margin-top:20px">
+            <div class="row" style="margin-bottom:8px">
+              <h3>Relative stress, live from the plugin</h3>
+              <div style="display:flex;gap:10px"><button class="btn" id="start">Start monitoring</button><button
+                  class="btn stop hide" id="stop">Stop monitoring</button></div>
+            </div>
+            <svg class="chart" id="liveChart" viewBox="0 0 680 300" role="img" aria-label="Live stress chart"></svg>
+            <div class="callout" id="msg">Press <b>Start monitoring</b> to show readings from the plugin. A visible indicator shows
+              while monitoring is on, and you can stop at any moment.</div>
+            <div class="row" style="margin-top:14px;gap:10px;justify-content:flex-start">
+              <select id="demoSel" style="padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit"></select>
+              <button class="btn ghost" id="demoBtn">Replay test-set block</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- HISTORY -->
+        <section id="history" class="hide">
+          <div class="page-head">
+            <div class="eyebrow">Your data</div>
+            <h1>Session history</h1>
+            <p>Review any past 3-minute session, step between sessions, or load your whole history at once.</p>
+          </div>
+          <div class="grid hist">
+            <aside class="card" style="padding:16px">
+              <div class="row" style="margin-bottom:12px">
+                <h3 style="font-size:16px">Sessions</h3><span class="note" style="margin:0" id="cnt"></span>
+              </div>
+              <div class="slist" id="slist"></div>
+            </aside>
+            <div class="card">
+              <div class="tabs" role="tablist"><button data-tab="one" class="on">Single session</button><button
+                  data-tab="all">Whole history</button></div>
+              <div id="oneView">
+                <div class="row" style="margin-bottom:6px">
+                  <div>
+                    <h3 id="sTitle"></h3>
+                    <div class="note" style="margin:2px 0 0" id="sSub"></div>
+                  </div>
+                  <div style="display:flex;gap:8px"><button class="btn ghost" id="prev">← Previous</button><button
+                      class="btn ghost" id="next">Next →</button></div>
+                </div>
+                <div class="grid" style="grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0" id="sStats"></div>
+                <svg class="chart" id="hChart" viewBox="0 0 680 300" role="img"
+                  aria-label="Stress by minute for the selected session"></svg>
+                <div class="tblw" style="margin-top:14px">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Minute</th>
+                        <th>Average stress</th>
+                        <th>Level</th>
+                      </tr>
+                    </thead>
+                    <tbody id="mTbl"></tbody>
+                  </table>
+                </div>
+              </div>
+              <div id="allView" class="hide">
+                <div class="row" style="margin-bottom:6px">
+                  <div>
+                    <h3>All sessions overlaid</h3>
+                    <div class="note" style="margin:2px 0 0">Each faded line is one session. The bold line is the
+                      average across all sessions.</div>
+                  </div>
+                </div>
+                <svg class="chart" id="aChart" viewBox="0 0 680 300" role="img"
+                  aria-label="All sessions overlaid"></svg>
+                <div class="tblw" style="margin-top:14px">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Session</th>
+                        <th>Date</th>
+                        <th>Avg</th>
+                        <th>Peak</th>
+                        <th>Level</th>
+                      </tr>
+                    </thead>
+                    <tbody id="aTbl"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+    <footer>
+      <div class="wrap">Scores are estimates of stress-related behaviour, not a clinical assessment or diagnosis.
+        Individual scores are never shared with employers. Prototype with illustrative data.</div>
+    </footer>
+  </div>
+
+  <script>
+    const API_URL = "";
+    (function () {
+      var KEY = 'csms-v1', mem = {}, $ = function (s) {return document.querySelector(s)}, $$ = function (s) {return [].slice.call(document.querySelectorAll(s))};
+      function load() {try {var r = localStorage.getItem(KEY); if (r) return JSON.parse(r)} catch (e) { } return mem.d || null}
+      function save() {try {localStorage.setItem(KEY, JSON.stringify(S))} catch (e) { } mem.d = S}
+      function rng(seed) {return function () {seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296}}
+      function seedSessions() {
+        var out = [], now = Date.now(), starts = [48, 55, 60, 52, 64, 70];
+        for (var i = 0; i < 6; i++) {
+          var r = rng(i * 97 + 11), v = starts[i], a = []; for (var t = 0; t <= 180; t += 10) {v = Math.max(22, Math.min(92, v + (r() - .42) * 7)); a.push(Math.round(v))}
+          out.push({id: i + 1, start: now - (6 - i) * 86400000 * 0.9 - i * 3600000, data: a, partial: false})
+        }
+        return out
+      }
+      var S = load() || {
+      user: null,
+      sessions: []
+      };
+      function level(v) {return v < 40 ? ['Low', 'var(--low)'] : v < 60 ? ['Moderate', 'var(--mod)'] : v < 75 ? ['Elevated', 'var(--elv)'] : ['High', 'var(--high)']}
+      function pill(v) {var l = level(v); return '<span class="pill" style="background:' + l[1] + '">' + l[0] + '</span>'}
+      function avg(a) {return a.length ? Math.round(a.reduce(function (x, y) {return x + y}, 0) / a.length) : 0}
+      function fmtDate(t) {var d = new Date(t); return d.toLocaleDateString(undefined, {day: 'numeric', month: 'short'}) + ', ' + d.toLocaleTimeString(undefined, {hour: '2-digit', minute: '2-digit'})}
+      function mm(s) {return ('0' + Math.floor(s / 60)).slice(-2) + ':' + ('0' + (s % 60)).slice(-2)}
+
+      /* ---- chart: stress (y) vs minute number (x), 0-3 min ---- */
+      function chart(svg, series, opts) {
+        opts = opts || {}; var W = 680, H = 300, L = 44, R = 16, T = 14, B = 40, iw = W - L - R, ih = H - T - B, h = '';
+        function X(m) {return L + m / 3 * iw} function Y(v) {return T + (1 - v / 100) * ih}
+        var bands = [[0, 40, 'var(--low)'], [40, 60, 'var(--mod)'], [60, 75, 'var(--elv)'], [75, 100, 'var(--high)']];
+        bands.forEach(function (b) {h += '<rect x="' + L + '" y="' + Y(b[1]) + '" width="' + iw + '" height="' + (Y(b[0]) - Y(b[1])) + '" fill="' + b[2] + '" opacity=".06"/>'});
+        [0, 25, 50, 75, 100].forEach(function (v) {h += '<line class="gl" x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(v) + '" y2="' + Y(v) + '"/><text x="' + (L - 8) + '" y="' + (Y(v) + 4) + '" text-anchor="end">' + v + '</text>'});
+        [0, 1, 2, 3].forEach(function (m) {h += '<line class="gl" x1="' + X(m) + '" x2="' + X(m) + '" y1="' + T + '" y2="' + (T + ih) + '"/><text x="' + X(m) + '" y="' + (H - 20) + '" text-anchor="middle">' + m + '</text>'});
+        h += '<text x="' + (L + iw / 2) + '" y="' + (H - 4) + '" text-anchor="middle" style="font-weight:600">Minute</text>';
+        h += '<text transform="translate(12 ' + (T + ih / 2) + ') rotate(-90)" text-anchor="middle" style="font-weight:600">Stress (0–100)</text>';
+        series.forEach(function (s) {
+          if (!s.pts.length) return; var d = s.pts.map(function (p, i) {return (i ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1)}).join(' ');
+          if (s.area && s.pts.length > 1) h += '<path d="' + d + ' L' + X(s.pts[s.pts.length - 1][0]) + ' ' + Y(0) + ' L' + X(s.pts[0][0]) + ' ' + Y(0) + 'Z" fill="' + s.color + '" opacity=".12"/>';
+          h += '<path d="' + d + '" fill="none" stroke="' + s.color + '" stroke-width="' + (s.w || 2.5) + '" stroke-linejoin="round" stroke-linecap="round" opacity="' + (s.op || 1) + '"/>';
+          if (s.dots) s.pts.forEach(function (p) {h += '<circle cx="' + X(p[0]) + '" cy="' + Y(p[1]) + '" r="3.5" fill="' + s.color + '"><title>Minute ' + p[0].toFixed(2) + ': ' + p[1] + '</title></circle>'})
+        });
+        svg.innerHTML = h
+      }
+      function pts(a) {return a.map(function (v, i) {return [i * 10 / 60, v]})}
+      var BR = 'var(--brand)';
+
+      /* ---- routing ---- */
+      var route = null;
+      function go(r) {
+        var role = S.user && S.user.role; if (!S.user && r !== 'login') r = 'login'; if (S.user && (r === 'login' || (role === 'employer' && r !== 'team') || (role === 'employee' && r === 'team'))) r = role === 'employer' ? 'team' : 'monitor'; route = r;
+        $$('nav button').forEach(function (b) {b.classList.toggle('hide', !!role && b.dataset.role !== role)});
+        $('#login').classList.toggle('hide', r !== 'login'); $('#app').classList.toggle('hide', r === 'login');
+        ['monitor', 'history', 'team'].forEach(function (n) {$('#' + n).classList.toggle('hide', r !== n)});
+        $$('nav button').forEach(function (b) {b.classList.toggle('on', b.dataset.go === r)});
+        try {history.replaceState(null, '', '#' + r)} catch (e) { }
+        window.scrollTo(0, 0); if (r === 'history') renderHistory(); if (r === 'monitor') renderLive(); if (r === 'team') renderTeam();
+        if (r === 'login' && mon.on) stopMon(true)
+      }
+      $$('nav button').forEach(function (b) {b.onclick = function () {go(b.dataset.go)}});
+      $('#out').onclick = function () {S.user = null; save(); go('login')};
+
+      /* ---- login ---- */
+      $('#loginForm').onsubmit = function (e) {
+        e.preventDefault(); var em = $('#email').value.trim(), pw = $('#pw').value, err = $('#err');
+        if (!/^\S+@\S+\.\S+$/.test(em)) {err.textContent = 'Please enter a valid email address.'; return }
+        if (pw.length < 6) {err.textContent = 'Password must be at least 6 characters.'; return }
+        if (loginRole === 'employee' && !$('#consent').checked) {err.textContent = 'Please confirm consent to continue.'; return }
+        err.textContent = ''; S.user = {email: em, role: loginRole}; save(); setUser(); go(loginRole === 'employer' ? 'team' : 'monitor')
+      };
+      var loginRole = 'employee';
+      $$('.rtabs button').forEach(function (b) {b.onclick = function () {loginRole = b.dataset.role; $$('.rtabs button').forEach(function (x) {x.classList.toggle('on', x === b)}); $('#consentRow').classList.toggle('hide', loginRole === 'employer'); $('#roleNote').textContent = loginRole === 'employer' ? 'See the latest stress levels of employees on your team.' : 'See your own stress level, start sessions and review your history.'}});
+      function setUser() {if (!S.user) return; var n = S.user.email.split('@')[0]; $('#uname').innerHTML = n + ' <span class="rolechip">' + S.user.role + '</span>'; $('#av').textContent = n.charAt(0).toUpperCase()}
+
+      /* ---- monitoring ---- */
+      var mon = {on: false, t: 0, data: [], actual: [], scale: 1, timer: null, poll: null, mode: 'live'};
+      function relLevel(v, sc) {var z = v / sc; return z < -.5 ? ['Below usual', 'var(--low)'] : z <= .5 ? ['Near usual', 'var(--mod)'] : z <= 1.5 ? ['Above usual', 'var(--elv)'] : ['Well above', 'var(--high)']}
+      function relPill(v, sc) {var l = relLevel(v, sc); return '<span class="pill" style="background:' + l[1] + '">' + l[0] + '</span>'}
+      function sgn(v) {return (v >= 0 ? '+' : '') + v.toFixed(2)}
+      function mean(a) {return a.reduce(function (x, y) {return x + y}, 0) / a.length}
+
+      function liveChart(svg, series, sc) {
+        var W = 680, H = 300, L = 52, R = 16, T = 14, B = 40, iw = W - L - R, ih = H - T - B, h = '';
+        var all = [0]; series.forEach(function (s) {s.vals.forEach(function (v) {all.push(Math.abs(v))})});
+        var m = Math.max(sc * 1.5, Math.max.apply(null, all)) * 1.1;
+        var n = Math.max(2, Math.max.apply(null, series.map(function (s) {return s.vals.length}).concat([0])));
+        function X(i) {return L + i / (n - 1) * iw} function Y(v) {return T + (1 - (v + m) / (2 * m)) * ih}
+        function cl(v) {return Math.max(-m, Math.min(m, v))}
+        [[-m, -.5 * sc, 'var(--low)'], [-.5 * sc, .5 * sc, 'var(--mod)'], [.5 * sc, 1.5 * sc, 'var(--elv)'], [1.5 * sc, m, 'var(--high)']].forEach(function (b) {
+          var lo = cl(b[0]), hi = cl(b[1]); if (hi > lo) h += '<rect x="' + L + '" y="' + Y(hi) + '" width="' + iw + '" height="' + (Y(lo) - Y(hi)) + '" fill="' + b[2] + '" opacity=".07"/>'
+        });
+        [-m, -m / 2, 0, m / 2, m].forEach(function (v) {h += '<line class="gl" x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(v) + '" y2="' + Y(v) + '"' + (v === 0 ? ' style="stroke-width:1.6"' : '') + '/><text x="' + (L - 8) + '" y="' + (Y(v) + 4) + '" text-anchor="end">' + sgn(v) + '</text>'});
+        var step = Math.max(1, Math.ceil(n / 8));
+        for (var i = 0; i < n; i += step) h += '<text x="' + X(i) + '" y="' + (H - 20) + '" text-anchor="middle">' + (i + 1) + '</text>';
+        h += '<text x="' + (L + iw / 2) + '" y="' + (H - 4) + '" text-anchor="middle" style="font-weight:600">Reading (one per minute)</text>';
+        h += '<text transform="translate(12 ' + (T + ih / 2) + ') rotate(-90)" text-anchor="middle" style="font-weight:600">Relative stress (0 = your usual)</text>';
+        series.forEach(function (s) {
+          if (!s.vals.length) return;
+          var d = s.vals.map(function (v, i) {return (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(cl(v)).toFixed(1)}).join(' ');
+          h += '<path d="' + d + '" fill="none" stroke="' + s.color + '" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"' + (s.dash ? ' stroke-dasharray="' + s.dash + '"' : '') + '/>';
+          if (s.dots) s.vals.forEach(function (v, i) {h += '<circle cx="' + X(i) + '" cy="' + Y(cl(v)) + '" r="3.5" fill="' + s.color + '"><title>Reading ' + (i + 1) + ': ' + sgn(v) + '</title></circle>'})
+        });
+        if (!series.some(function (s) {return s.vals.length})) h += '<text x="' + (L + iw / 2) + '" y="' + (T + ih / 2) + '" text-anchor="middle" style="font-size:14px">Waiting for the first reading</text>';
+        svg.innerHTML = h
+      }
+
+      function renderLive() {
+        var d = mon.data, last = d.length ? d[d.length - 1] : null;
+        $('#cur').textContent = last == null ? '--' : sgn(last);
+        $('#curLvl').innerHTML = last == null ? 'No reading yet' : relPill(last, mon.scale);
+        $('#avg').textContent = d.length ? sgn(mean(d)) : '--';
+        $('#el').textContent = mm(mon.t);
+        $('#stat').classList.toggle('live', mon.on); $('#statTxt').textContent = mon.on ? 'Monitoring on' : 'Idle';
+        $('#statSub').textContent = mon.on ? 'Receiving readings from the plugin' : 'Not monitoring';
+        $('#start').classList.toggle('hide', mon.on); $('#stop').classList.toggle('hide', !mon.on);
+        var series = [{vals: d, color: BR, dots: true}];
+        if (mon.actual.length) series.push({vals: mon.actual, color: '#888', dash: '6 5'});
+        liveChart($('#liveChart'), series, mon.scale)
+      }
+      function pollLive() {
+        fetch(API_URL + '/api/live').then(function (r) {if (!r.ok) throw new Error('HTTP ' + r.status); return r.json()}).then(function (j) {
+          if (!mon.on) return;
+          var p = j.predictions || [];
+          mon.data = p.slice(-30).map(function (x) {return x.predicted_relative_stress});
+          if (p.length) mon.scale = p[p.length - 1].scale;
+          $('#msg').innerHTML = p.length ? '<b>Monitoring is on.</b> ' + p.length + ' reading(s) received from the plugin. One new reading arrives per minute.' : '<b>Monitoring is on.</b> Waiting for the plugin. The first reading appears after about 10 minutes of plugin activity.';
+          renderLive()
+        }).catch(function () {
+          if (mon.on) $('#msg').innerHTML = '<b>Cannot reach the backend.</b> Check that uvicorn is running on this address.'
+        })
+      }
+      function startMon() {
+        if (mon.on) return;
+        mon = {on: true, t: 0, data: [], actual: [], scale: mon.scale || 1, timer: null, poll: null, mode: 'live'};
+        mon.timer = setInterval(function () {mon.t++; $('#el').textContent = mm(mon.t)}, 1000);
+        mon.poll = setInterval(pollLive, 5000);
+        $('#msg').innerHTML = '<b>Monitoring is on.</b> Contacting the backend.';
+        pollLive(); renderLive()
+      }
+      function stopMon(silent) {
+        if (!mon.on) return;
+        clearInterval(mon.timer); clearInterval(mon.poll); mon.on = false;
+        if (!silent) $('#msg').textContent = 'Monitoring stopped.';
+        renderLive()
+      }
+      $('#start').onclick = startMon; $('#stop').onclick = function () {stopMon(false)};
+
+      function loadBlocks() {
+        fetch(API_URL + '/api/blocks').then(function (r) {return r.json()}).then(function (j) {
+          $('#demoSel').innerHTML = (j.blocks || []).map(function (b) {return '<option value="' + b.block_id + '">' + b.PP + ' / ' + b.block_id + '</option>'}).join('')
+        }).catch(function () { })
+      }
+      $('#demoBtn').onclick = function () {
+        var id = $('#demoSel').value; if (!id) {$('#msg').textContent = 'No test-set blocks loaded. Run make_demo_csv.py and restart the backend.'; return}
+        stopMon(true);
+        fetch(API_URL + '/api/demo?block_id=' + encodeURIComponent(id)).then(function (r) {if (!r.ok) throw new Error('HTTP ' + r.status); return r.json()}).then(function (j) {
+          var p = j.predictions || [];
+          mon = {on: false, t: 0, data: p.map(function (x) {return x.predicted_relative_stress}), actual: p.map(function (x) {return x.actual_stress_diff}), scale: j.scale || 1, timer: null, poll: null, mode: 'demo'};
+          $('#msg').innerHTML = '<b>Test-set replay, ' + j.participant + ' / ' + j.block_id + '.</b> Teal is the model prediction for each minute. Grey dashed is the true relative stress of that block.';
+          renderLive()
+        }).catch(function () {$('#msg').innerHTML = '<b>Could not load the replay.</b> Check the backend.'})
+      };
+
+      /* ---- history ---- */
+      var sel = -1, tab = 'one';
+      function sessions() {return S.sessions}
+      function renderHistory() {
+        var ss = sessions(); if (sel < 0 || sel >= ss.length) sel = ss.length - 1;
+        $('#cnt').textContent = ss.length + ' total';
+        $('#slist').innerHTML = ss.map(function (s, i) {return '<button class="sitem' + (i === sel && tab === 'one' ? ' on' : '') + '" data-i="' + i + '"><div><b>Session ' + (i + 1) + '</b><span>' + fmtDate(s.start) + (s.partial ? ' · partial' : '') + '</span></div>' + pill(avg(s.data)) + '</button>'}).reverse().join('');
+        $$('.sitem').forEach(function (b) {b.onclick = function () {sel = +b.dataset.i; tab = 'one'; renderHistory()}});
+        $$('.tabs button').forEach(function (b) {b.classList.toggle('on', b.dataset.tab === tab)});
+        $('#oneView').classList.toggle('hide', tab !== 'one'); $('#allView').classList.toggle('hide', tab !== 'all');
+        if (!ss.length) {$('#sTitle').textContent = 'No sessions yet'; return }
+        if (tab === 'one') renderOne(); else renderAll()
+      }
+      function renderOne() {
+        var s = sessions()[sel], d = s.data;
+        $('#sTitle').textContent = 'Session ' + (sel + 1); $('#sSub').textContent = fmtDate(s.start) + ' · ' + d.length + ' readings' + (s.partial ? ' · stopped early' : ' · 3-minute session');
+        $('#prev').disabled = sel <= 0; $('#next').disabled = sel >= sessions().length - 1;
+        var pk = Math.max.apply(null, d), ch = d[d.length - 1] - d[0];
+        function st(l, v, sub) {return '<div style="background:var(--bg);border-radius:10px;padding:12px"><div class="stat"><div class="label">' + l + '</div><div class="val" style="font-size:22px">' + v + '</div></div>' + (sub || '') + '</div>'}
+        $('#sStats').innerHTML = st('Average', avg(d), pill(avg(d))) + st('Peak', pk) + st('Lowest', Math.min.apply(null, d)) + st('Change', (ch > 0 ? '+' : '') + ch, '<span class="note" style="margin:0">first to last</span>');
+        chart($('#hChart'), [{pts: pts(d), color: BR, area: true, dots: true}]);
+        var rows = ''; for (var m = 0; m < 3; m++) {var seg = d.slice(m * 6, m * 6 + 6); if (!seg.length) break; var a = avg(seg); rows += '<tr><td>Minute ' + (m + 1) + '</td><td>' + a + '</td><td>' + pill(a) + '</td></tr>'}
+        $('#mTbl').innerHTML = rows
+      }
+      function renderAll() {
+        var ss = sessions(), pal = ['#0f766e', '#2563eb', '#9333ea', '#db2777', '#ea580c', '#65a30d'], n = 19, mean = [];
+        for (var i = 0; i < n; i++) {var c = 0, t = 0; ss.forEach(function (s) {if (s.data[i] != null) {t += s.data[i]; c++} }); mean.push(c ? Math.round(t / c) : 0)}
+        var series = ss.map(function (s, i) {return {pts: pts(s.data), color: pal[i % pal.length], w: 1.6, op: .45}});
+        series.push({pts: pts(mean), color: 'var(--ink)', w: 3.2}); chart($('#aChart'), series);
+        $('#aTbl').innerHTML = ss.map(function (s, i) {return '<tr class="clk" data-i="' + i + '"><td>Session ' + (i + 1) + (s.partial ? ' (partial)' : '') + '</td><td>' + fmtDate(s.start) + '</td><td>' + avg(s.data) + '</td><td>' + Math.max.apply(null, s.data) + '</td><td>' + pill(avg(s.data)) + '</td></tr>'}).reverse().join('');
+        $$('#aTbl tr').forEach(function (r) {r.onclick = function () {sel = +r.dataset.i; tab = 'one'; renderHistory()}})
+      }
+      $('#prev').onclick = function () {if (sel > 0) {sel--; renderHistory()} };
+      $('#next').onclick = function () {if (sel < sessions().length - 1) {sel++; renderHistory()} };
+      $$('.tabs button').forEach(function (b) {b.onclick = function () {tab = b.dataset.tab; renderHistory()}});
+
+      /* ---- employer: team view (demo employees) ---- */
+      var EMP = null, selEmp = 0;
+      function empData() {
+        if (EMP) return EMP; var nm = [['Aarav Mehta', 'Engineering'], ['Diya Sharma', 'Engineering'], ['Rohan Verma', 'Design'], ['Isha Kapoor', 'Support'], ['Kabir Singh', 'Engineering'], ['Meera Nair', 'Sales'], ['Vikram Rao', 'Support'], ['Ananya Gupta', 'Design']], cons = [1, 1, 1, 1, 0, 1, 1, 1], base = [74, 64, 48, 58, 50, 41, 69, 52];
+        EMP = nm.map(function (n, i) {var r = rng(i * 53 + 7), x = base[i] - 6, ss = []; for (var k = 0; k < 5; k++) {var a = []; x += 2; for (var t = 0; t <= 18; t++) {x = Math.max(20, Math.min(95, x + (r() - .45) * 6)); a.push(Math.round(x))} ss.push(a)} return {name: n[0], dept: n[1], consent: !!cons[i], sessions: ss, active: i % 3 === 0}}); return EMP
+      }
+      function renderTeam() {
+        var E = empData(), sh = E.filter(function (e) {return e.consent}), lat = function (e) {return avg(e.sessions[4])};
+        var ta = sh.length ? Math.round(sh.reduce(function (s, e) {return s + lat(e)}, 0) / sh.length) : 0, hi = sh.filter(function (e) {return lat(e) >= 60}).length;
+        function st(l, v, s) {return '<div class="card stat"><div class="label">' + l + '</div><div class="val">' + v + '</div><div class="sub">' + s + '</div></div>'}
+        $('#tStats').innerHTML = st('Employees', E.length, 'on your team') + st('Sharing data', sh.length, 'of ' + E.length + ' have opted in') + st('Team average', ta, pill(ta)) + st('Elevated or high', hi, 'need a supportive check-in');
+        $('#tTbl').innerHTML = E.map(function (e, i) {
+          if (!e.consent) return '<tr class="clk' + (i === selEmp ? ' sel' : '') + '" data-i="' + i + '"><td><b>' + e.name + '</b><div class="note" style="margin:0">' + e.dept + '</div></td><td>—</td><td>—</td><td><span class="note" style="margin:0">Not shared</span></td><td>—</td></tr>';
+          var l = lat(e), d = l - avg(e.sessions[0]); return '<tr class="clk' + (i === selEmp ? ' sel' : '') + '" data-i="' + i + '"><td><b>' + e.name + '</b><div class="note" style="margin:0">' + e.dept + '</div></td><td>' + (e.active ? '<span class="status live"><i class="dot"></i>Monitoring</span>' : 'Offline') + '</td><td><b>' + l + '</b></td><td>' + pill(l) + '</td><td>' + (d > 0 ? '↑ ' : d < 0 ? '↓ ' : '') + Math.abs(d) + '</td></tr>'
+        }).join('');
+        $$('#tTbl tr').forEach(function (r) {r.onclick = function () {selEmp = +r.dataset.i; renderTeam()}});
+        var e = E[selEmp], box = $('#tDetail');
+        if (!e.consent) {box.innerHTML = '<h3>' + e.name + '</h3><div class="note">' + e.dept + '</div><div class="callout" style="margin-top:14px">This employee has not turned on data sharing, so no stress data is available.</div>'; return }
+        var l = lat(e); box.innerHTML = '<div class="row"><div><h3>' + e.name + '</h3><div class="note" style="margin:2px 0 0">' + e.dept + ' · latest 3-minute session</div></div>' + pill(l) + '</div><div style="font-size:34px;font-weight:700;margin:10px 0 0">' + l + '<span style="font-size:14px;color:var(--muted);font-weight:500"> / 100 average</span></div><svg class="chart" id="eChart" viewBox="0 0 680 300" role="img" aria-label="Latest session stress"></svg><div class="tblw"><table><thead><tr><th>Recent session</th><th>Avg</th><th>Level</th></tr></thead><tbody>' + e.sessions.map(function (s, k) {var a = avg(s); return '<tr><td>Session ' + (k + 1) + (k === 4 ? ' (latest)' : '') + '</td><td>' + a + '</td><td>' + pill(a) + '</td></tr>'}).reverse().join('') + '</tbody></table></div>';
+        chart($('#eChart'), [{pts: pts(e.sessions[4]), color: BR, area: true, dots: true}])
+      }
+
+      loadBlocks();
+      setUser();
+      var h = (location.hash || '').replace('#', ''); go(['login', 'monitor', 'history'].indexOf(h) > -1 ? h : (S.user ? 'monitor' : 'login'));
+    })();
+    // Check backend connection
+async function checkBackend() {
+    try {
+        const response = await fetch(API_URL + "/api/health");
+
+        if (!response.ok) {
+            throw new Error("Backend unavailable");
+        }
+
+        const result = await response.json();
+
+        console.log("Backend connected:", result);
+
+        return true;
+
+    } catch (error) {
+        console.error("Backend connection failed:", error);
+        return false;
+    }
+}
+
+
+// Retrieve available prediction blocks
+async function getPredictionBlocks() {
+    const response = await fetch(API_URL + "/api/blocks");
+
+    if (!response.ok) {
+        throw new Error("Could not retrieve prediction blocks");
+    }
+
+    return await response.json();
+}
+
+
+// Retrieve predictions for a selected block
+async function getPredictions(blockId) {
+
+    const url = API_URL + "/api/demo?block_id=" +
+        encodeURIComponent(blockId);
+
+    const response = await fetch(url);
+
+    if (!response.ok) {
+        throw new Error("Could not retrieve predictions");
+    }
+
+    return await response.json();
+}
+checkBackend();
+  </script>
+</body>
+
+</html>

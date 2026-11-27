@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  body { width: 300px; margin: 0; padding: 14px; font: 13px/1.5 -apple-system, "Segoe UI", Roboto, sans-serif; color: #12263a; background: #f4f7f9; }
+  h1 { font-size: 15px; margin: 0 0 10px; }
+  .card { background: #fff; border: 1px solid #e1e8ee; border-radius: 10px; padding: 12px; margin-bottom: 10px; }
+  .big { font-size: 30px; font-weight: 700; }
+  .muted { color: #5b6b7b; font-size: 12px; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  input[type=text] { width: 100%; box-sizing: border-box; padding: 6px 8px; border: 1px solid #cdd7df; border-radius: 6px; font: inherit; }
+  button { padding: 6px 10px; border: 0; border-radius: 6px; background: #0f766e; color: #fff; font: inherit; cursor: pointer; }
+  canvas { width: 100%; height: 60px; display: block; margin-top: 8px; }
+  .ok { color: #2f9e6e; } .bad { color: #d1453b; }
+</style>
+</head>
+<body>
+  <h1>StressSense</h1>
+  <div class="card">
+    <div class="muted">Relative stress (vs. your average)</div>
+    <div class="big" id="value">--</div>
+    <div id="label" class="muted">Collecting data</div>
+    <canvas id="spark" width="270" height="60"></canvas>
+  </div>
+  <div class="card">
+    <div class="row"><span>Tracking</span><button id="toggle">On</button></div>
+    <div class="muted" id="buffer">0/10 minutes collected</div>
+    <div class="muted" id="status"></div>
+  </div>
+  <div class="card">
+    <div class="row"><span>Camera</span><button id="cam">Open camera</button></div>
+    <div class="muted" id="camStatus">Camera page not running</div>
+  </div>
+  <div class="card">
+    <div class="muted">Backend URL</div>
+    <div class="row"><input type="text" id="url"><button id="save">Save</button></div>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>
